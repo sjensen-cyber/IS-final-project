@@ -1,0 +1,1898 @@
+<!doctype html>
+<!--
+  HTML MUSEUM  |  Guide to this file
+
+  Everything the game needs lives here. Search for a section number with Ctrl+F.
+  Use the folding arrows in VS Code, or press Ctrl+K then Ctrl+8 to fold regions.
+
+  01  Gallery and editor styles      07  Welcome, map and certificate
+  02  Visitor and print styles       08  Game, artwork and grading
+  03  Gallery and Felix              09  Positioning controls
+  04  Restoration editor             10  Code library examples
+  05  Positioning playground         11  Feedback, rewards and tours
+  06  Code library window            12  Embedded portrait (safe to skip)
+
+  To change a lesson, look for the works and notes arrays in section 08.
+  To change an example in the library, look for entries in section 10.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Museum</title>
+<!-- The browser tab uses a tiny framed landscape stored right here in the page. -->
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%225%22%20fill%3D%22%23193a31%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%2228%22%20height%3D%2226%22%20rx%3D%222%22%20fill%3D%22%23e6af50%22%2F%3E%3Cpath%20fill%3D%22%23ffdf91%22%20d%3D%22M2%203h28l-4%204H6v18l-4%204Z%22%2F%3E%3Cpath%20fill%3D%22%23183d35%22%20d%3D%22M6%207h20v18H6z%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2212%22%20r%3D%223%22%20fill%3D%22%23ffd77a%22%2F%3E%3Cpath%20fill%3D%22%23fff1cf%22%20d%3D%22m7%2023%207-11%205%208%203-3%203%206Z%22%2F%3E%3C%2Fsvg%3E">
+
+<!-- #region 01 Gallery and editor styles -->
+<!-- CSS sets colors, sizes and layout. The smaller-screen rules start with @media. -->
+<style>
+
+
+/* #region Gallery wall and navigation */
+/* A row of paintings slides behind the fixed portrait. */
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1e6;color:#203c36;text-align:center;font:16px/1.5 system-ui,sans-serif}
+header,nav,.actions{display:flex;align-items:center;justify-content:center;gap:20px}
+header{justify-content:space-between;padding:18px 5%;font-size:14px}
+body>header>strong,h1,h2{font:normal 36px Georgia,serif;margin:0;letter-spacing:-1px}
+button,a{color:inherit;font:inherit;cursor:pointer;text-underline-offset:4px}
+button{background:none;border:0;padding:0}
+button:disabled{opacity:.3;cursor:default}
+button:hover:not(:disabled){text-decoration:underline}
+:focus-visible{outline:3px solid #dc873b;outline-offset:3px}
+#hall{position:relative;overflow:hidden;background:linear-gradient(#102825,#30534b 45%,#1c3934 82%,#102521 82% 84%,#976544 84%);height:clamp(430px,60vh,680px)}
+/* Keep the continuous wall trim above the individual lighting backgrounds. */
+#hall::before,.scene.lamp::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:#142621;border-bottom:2px solid #b5965e;z-index:1;pointer-events:none;box-sizing:content-box}
+#hall:after{content:"";position:absolute;inset:84% 0 0;background:linear-gradient(#29150c99,transparent),repeating-linear-gradient(0deg,#512d1b77 0 1px,transparent 2px 22px),repeating-linear-gradient(115deg,#5b352377 0 2px,#e8ac681f 3px 75px,transparent 76px 150px);transform:perspective(160px) rotateX(27deg) scale(1.5);transform-origin:top}
+#wall{display:flex;position:absolute;left:50%;height:84%;transition:transform .55s ease}
+.bay,.scene{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 12%,#ffe5aa55,transparent 68%)}
+.bay{position:relative;flex:none;width:clamp(335px,38vw,650px);height:100%;padding-top:24px}
+.light{pointer-events:none;color:#ffedbd;position:absolute;top:11px;width:68px;height:12px;background:#13211f;border-bottom:4px solid currentColor;box-shadow:0 9px 22px var(--beam,#ffdc84);border-radius:0 0 6px 6px}
+.bay:hover{text-decoration:none!important}
+.bay:focus-visible{outline-offset:-6px}
+.bay[aria-current=true]:after{content:"◆";position:absolute;bottom:2px;color:#ffe3a5}
+.piece{display:block;text-align:center;color:#21281e;font:16px Georgia,serif}
+.frame{display:block;width:fit-content;margin:auto;background:#fff5db;border:8px solid #ad7c39;outline:2px solid #55361c;box-shadow:0 0 0 4px #d8b477,4px 12px 18px #05110fc9;padding:10px}
+svg{display:block;width:clamp(152px,min(20vw,29vh),300px);height:auto}
+.plaque{display:block;background:#fff2d5;margin:18px auto 0;padding:7px 12px;width:fit-content;box-shadow:1px 3px 5px #0005}
+.plaque h3,.plaque p{margin:0}
+.plaque h3{font-size:17px}
+.plaque small{font:12px system-ui}
+.seal{display:block;color:#ffe3a5;margin-top:9px;font:600 12px system-ui;letter-spacing:1px}
+nav{margin:20px auto 14px}
+nav div{width:225px}
+nav button,#close{width:42px;height:42px;border:1px solid #aaa48e;border-radius:50%;font-size:22px}
+small,label{font:600 12px system-ui;letter-spacing:2px;text-transform:uppercase}
+h1,h2{font-size:30px;margin-top:4px}
+#inspect,#check{padding:12px 26px;color:#fff9e9;background:#204a40;border-radius:6px;font-weight:600}
+#guide,#restart{font-size:14px}
+#restart{margin-bottom:18px;text-decoration:underline}
+/* #endregion */
+
+/* #region Popups, exhibit notes and entrance */
+/* The poster and its string move together inside the entrance display. */
+dialog{padding:0;border:none;border-radius:12px;background:#f6f1e6;color:inherit;width:min(900px,95vw);text-align:left}
+dialog[open]{display:grid;grid-template-columns:45% 55%}
+dialog::backdrop{background:#081613cc}
+.scene{background-color:#244942;overflow:hidden;min-height:340px}
+section{padding:44px 32px 16px}
+#close{position:absolute;right:10px;top:10px;background:#fff7e6}
+textarea{display:block;width:100%;margin:8px 0 18px;padding:14px;background:#152e2b;color:#ffe5ac;font:16px/1.55 Consolas,monospace;border-radius:6px;min-height:128px;resize:vertical}
+.actions{justify-content:start;gap:16px}
+#feedback{min-height:46px;font-size:15px}
+@media(max-width:740px){
+ header{padding:12px;gap:6px;font-size:12px}
+ body>header>strong{font-size:23px}
+ dialog[open]{display:block}
+ section{padding:16px}
+ .scene{min-height:245px;padding:12px}
+ .scene svg{width:120px}
+ #hall{height:420px}
+ nav{gap:3px}
+ #guide{padding:0 15px}
+ textarea{min-height:102px}
+ #check{padding:10px 14px}
+}
+@media(prefers-reduced-motion:reduce){#wall{transition:none}}
+#wall{width:max-content}
+.reading{flex-direction:column;gap:18px;padding:24px 10px}
+.reading svg{width:145px}
+.note{background:#fff2d5;color:#29261d;width:min(290px,94%);padding:16px 20px;font:17px/1.4 Georgia,serif;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.note>*{margin:5px 0}
+.note ul,.note ol{padding-left:22px}
+#feedback{white-space:pre-wrap;overflow-wrap:anywhere}
+#review{text-decoration:underline;font-size:14px}
+textarea{min-height:160px}
+@media(max-width:740px){
+.reading{padding:10px;gap:10px;min-height:0}
+.reading svg{width:82px}
+.reading .plaque{display:none}
+.note{padding:6px 12px;font-size:15px}
+textarea{min-height:120px}
+.actions{gap:10px;font-size:14px}
+}
+.sign{background:#17342f;color:#ffdf97;border:5px double #d8ae65;padding:8px 14px;font:28px Georgia,serif;box-shadow:2px 8px 10px #10272399;white-space:nowrap}
+.hangingPoster{position:relative;width:220px;padding-top:43px;margin:14px auto 0}
+#hall .cord,#studio .cord{position:absolute;inset:0;width:220px;height:60px;filter:drop-shadow(1px 2px 1px #20170466)}
+.poster{padding:22px 12px 14px;background:linear-gradient(110deg,#ebd09b,#fff3d2 48%,#edd3a1);color:#203f37;border:3px solid #ab7840;outline:1px solid #a47a43;outline-offset:-9px;box-shadow:4px 9px 13px #0c211d88}
+.welcome{font:italic 25px Georgia,serif;color:#854e26;margin-bottom:7px}
+.hours{margin:auto;width:182px;border-top:1px solid #ad8044;padding:8px 0 0;font:15px/1.4 Georgia,serif;overflow-wrap:anywhere;max-height:102px;overflow:auto}
+.hours ul{width:fit-content;text-align:left;margin:0 auto;padding-left:18px}
+.hours:has(ul,h1,h2,h3,h4,h5,h6){text-align:left}
+.hours :is(h1,h2,h3,h4,h5,h6){font:bold 17px/1.25 Georgia,serif;margin:0 0 3px}
+#bonus,#tryBonus{font-size:14px;color:#795222;margin:0 0 8px}
+#tryBonus{text-decoration:underline;display:block}
+#tryBonus[hidden]{display:none}
+#restart{margin:0;font-size:inherit}.actions{flex-wrap:wrap}
+/* #endregion */
+
+/* #region Positioning window */
+/* The demo and controls sit beside each other on wide screens. */
+#labOpen{display:block;margin:12px auto;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#labCount{font-size:13px;margin-left:6px}
+#labClose{position:absolute;right:10px;top:10px;background:#fff7e6;border:1px solid #aaa48e;border-radius:50%;width:40px;height:40px;font-size:22px}
+.demo{background:#102d28;padding:22px;text-align:center;color:#fff2cb;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#room{width:100%;height:388px;border:1px solid #bfaa74;border-radius:6px}
+
+
+#verify{background:#204a40;color:white}
+#verify{padding:10px 18px;border-radius:6px}
+#lab pre{background:#152e2b;color:#ffe5ac;padding:12px;font:15px/1.35 monospace;border-radius:6px}
+#mode{color:#90efcc}
+#lab p{font-size:15px}
+@media(max-width:740px){
+.demo{padding:8px;gap:4px}
+#room{height:280px}
+#lab pre{white-space:normal;margin:8px 0}
+#lab p{margin:8px 0}
+#lab section{padding:12px}
+
+}
+
+/* #endregion */
+
+/* #region Felix and his nameplate */
+/* Fixed positioning keeps Felix in view while the user walks. */
+/* Keep the portrait outside the transformed wall so its anchor is the viewport. */
+#watcher{position:fixed;top:min(128px,28vh);right:2vw;z-index:2}
+#portrait{display:grid;justify-items:center;gap:7px;transform:rotate(4deg)}
+#felix{width:clamp(118px,14vw,205px);border:7px ridge #dfb164;box-shadow:3px 6px 10px #0006}
+#portrait span,#felixNote{background:#fff2d5;color:#24352e;box-shadow:1px 4px 8px #0004;padding:3px 7px;font:15px Georgia,serif}
+#felixNote{position:absolute;right:calc(100% + 12px);top:8px;width:min(228px,60vw);padding:14px;border-radius:8px;line-height:1.45}
+@media(max-width:740px),(max-height:460px){
+ #watcher{top:92px;right:7px}
+ #felix{width:clamp(80px,23vw,112px);border-width:5px}
+ #portrait span{font-size:12px;padding:2px}
+}
+
+
+/* #endregion */
+
+/* #region Side-by-side previews and tabs */
+/* Both previews use the same dimensions so you can compare them. */
+/* Both views share the same dimensions and museum lighting. */
+#studio{width:min(1160px,96vw)}
+#studio[open]{grid-template-columns:minmax(0,1fr) minmax(350px,36%)}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#18362f;gap:1px}
+.comparison figure{display:flex;flex-direction:column;margin:0;min-width:0}
+.comparison figcaption{text-align:center;padding:16px 0;color:#fff2d5;font:600 13px system-ui;letter-spacing:2px;text-transform:uppercase}
+.comparison figure+figure figcaption{color:#ffda85}
+.scene{flex:1;min-width:0}
+.scene svg{width:clamp(135px,16vw,210px)}
+.scene.reading svg{width:115px}
+.scene.reading{gap:12px;padding:14px 4px}
+.scene.reading .note{padding:12px;font-size:16px}
+.scene .note p{border-left:3px solid #ad7c39;padding-left:8px}
+.scene .note li{list-style-position:inside}
+.scene .note :is(ul,ol) li{list-style-position:outside}
+.scene .note>li{list-style:none}
+#studio h2{margin-bottom:18px}
+#studio section{padding:48px 22px 12px}
+#studio .actions{gap:12px}
+#studio #check{padding:12px 16px}
+@media(max-width:980px){
+ #studio[open]{display:block;max-width:680px}
+ #studio section{padding:14px 20px}
+ #studio h2{margin-bottom:6px;font-size:24px}
+ #studio .scene{min-height:0;padding:14px 2px}
+ #studio .scene svg{width:115px}
+ #studio .reading svg{width:70px}
+ #studio .reading .plaque{display:none}
+ #studio textarea{min-height:110px;margin:4px 0 10px}
+ #studio .comparison figcaption{font-size:11px;padding:14px 0;letter-spacing:1px}
+ #studio #close{width:30px;height:30px;top:5px;right:5px}
+}
+@media(max-width:610px){
+
+ #studio .scene .piece{transform:scale(.72);margin:-23px -40px} #studio .scene .entrance{transform:scale(.63);margin:-36px -55px}
+ #studio .scene.reading .piece:not(.entrance){transform:scale(.85);margin:-7px} #studio .scene.reading .entrance{margin-block:-21px}
+ #studio .note{padding:8px;font-size:14px}
+ #studio .note ul,#studio .note ol{padding-left:16px}
+ #studio .scene.reading{gap:7px}
+ #studio .comparison figure+figure figcaption{padding-right:24px}
+}
+@media(max-width:365px){#studio .scene .piece{transform:scale(.61)} #studio .scene .entrance{transform:scale(.54)}}
+
+
+/* Each exhibit shares a preview across both files. */
+#tabs{display:flex;gap:4px;margin-top:12px}
+#tabs button{padding:9px 18px;border-radius:7px 7px 0 0;background:#e0dbcb;font:bold 15px monospace}
+#tabs [aria-selected=true]{background:#152e2b;color:#ffe5ac}
+#tabs .ready:after{content:" ✓";color:#43805a}
+#tabs .ready[aria-selected=true]:after{color:#93f3bd}
+#studio #editor{margin-top:0;border-radius:0 6px 6px 6px;height:clamp(218px,35vh,360px)}
+#studio .reading .plaque{display:block;margin-top:12px}
+#studio .reading .note{overflow-wrap:anywhere}
+#studio .reading .note :is(h1,h2,h3,h4,h5,h6){font:bold 17px Georgia;letter-spacing:normal}
+#studio .note strong{font-size:inherit;font-weight:bold}
+#studio .reading .plaque :is(h1,h2,h3,h4,h5,h6){font:bold 17px Georgia;margin:0}
+#studio .reading .plaque p{font:16px Georgia;margin:0}
+#studio .actions{gap:10px}
+@media(max-width:980px){
+ #studio #editor{height:170px}
+ #studio .reading .piece:not(.entrance){margin-block:0}
+ #studio .reading .note{font-size:14px;padding:7px}
+ #studio .reading .plaque{padding:4px}
+ #studio .reading .piece.entrance{margin-block:-42px}
+ #studio .reading .piece.entrance .hangingPoster{margin-top:10px}
+}
+@media(min-width:611px) and (max-width:980px){
+ #studio .reading .piece.entrance{margin-block:-24px;transform:scale(.8)}
+}
+
+/* #endregion */
+
+/* #region Code library */
+/* The search bar stays visible while you scroll through examples. */
+.libraryOpen{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-left:12px}
+#library[open]{display:block;width:min(680px,95vw);max-height:88dvh;overscroll-behavior:contain}
+.shelf{position:sticky;top:0;background:#204a40;color:#fff4da;padding:18px 22px 14px}
+#libraryClose{float:right;color:inherit;font-size:28px;line-height:1;width:36px}
+#lookup{display:block;width:100%;padding:10px 12px;margin:14px 0 10px;font:16px system-ui;border:0;border-radius:5px}
+#topics{display:flex;flex-wrap:wrap;gap:6px}
+#topics button{font-size:14px;padding:5px 10px;color:inherit;border-radius:5px;border:1px solid #ffffff65}
+#topics [aria-pressed=true]{background:#ffe4aa;color:#193a31}
+#examples{padding:0 22px}
+#examples article{padding:18px 0;border-bottom:1px solid #c5bfae}
+#examples button{float:right;text-decoration:underline;font-weight:600}
+#examples h3{font:24px Georgia;margin:4px 0}
+#examples p{font-size:15px;margin:8px 0 12px}
+#examples pre{margin:0;border-radius:6px;background:#152e2b;color:#ffe5ac;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;font:15px/1.45 Consolas,monospace}
+@media(max-width:520px){
+ .shelf{padding:12px}
+ #examples{padding:0 12px}
+ #topics button{padding:4px 6px;font-size:13px}
+ #studio .libraryOpen{margin-left:5px}
+}
+/* #endregion */
+
+/* #region Lighting and frame sizing */
+/* The fixture color also controls its glow. */
+
+.lamp{position:relative}
+.lamp[style*="--beam"]{background-image:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--beam) 34%,transparent),transparent 68%)}
+.lamp.unlit{background:#102723}
+.unlit .frame{filter:brightness(.42) saturate(.65)}
+.bay.oversized svg{width:clamp(96px,calc(56vh - 295px),min(21vw,250px))}
+@media(max-width:740px){.bay.oversized svg{width:106px}}
+#studio .scene.lamp{padding-top:52px}
+#lightSample{font-size:15px;margin:4px 0 12px}
+#lightSample code{display:inline-block;padding:3px 9px;border:1px solid #ad9061;border-radius:5px;background:#ffedbd;color:#203c36;user-select:all}
+@media(max-width:610px){#studio .scene.reading .piece:has(.frame[style*="68px"]){transform:scale(.61)}}
+/* #endregion */
+
+
+/* #region Positioning measurements */
+/* These rules style the sliders, distances and movement explanations. */
+#lab{width:min(960px,96vw)}
+#labClose{z-index:2}
+#lab section{padding:32px 24px 16px}
+#labTitle{font-size:27px;margin-right:22px}
+#anchorKey{color:#89f7da;font-weight:600;font-size:15px}
+.labTools{display:flex;justify-content:space-evenly;gap:8px}
+.labTools button,#explore{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#explore{margin-left:10px}
+#offsets label{display:grid;grid-template-columns:65px minmax(70px,1fr) 55px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px;min-height:30px}
+#offsets input{width:100%;accent-color:#206753;cursor:pointer}
+#offsets output{text-align:right;font:15px monospace}
+#lab pre b{color:#90efcc}
+.ignored{text-decoration:line-through;color:#c4c6bc}
+#lab #result:empty{display:none}
+#lab #explain{min-height:68px;margin:10px 0}
+@media(max-width:740px){
+ #lab section{padding:10px 12px 14px}
+ #labTitle{font-size:22px}
+ #lab #explain{min-height:0}
+ #lab #mission,#lab #explain{font-size:14px;margin:6px 0}
+ #lab .libraryOpen{margin:8px 0 0 6px}
+ #lab pre{font-size:13px;padding:8px}
+ #room{height:clamp(260px,35dvh,310px)}
+ #labClose{width:32px;height:32px;top:10px;right:10px}
+ #anchorKey{font-size:13px}
+
+
+ #verify{padding:9px;font-size:14px}
+}
+
+
+#position{margin-left:10px;border:1px solid #657e73;padding:7px 28px 7px 10px;border-radius:6px;background:#fffaf0;color:#204a40;font:16px monospace}
+
+.measurements{line-height:1.5}
+#travel{font-size:14px;font-variant-numeric:tabular-nums}
+#effects{display:grid;gap:5px;border-left:3px solid #ad7c39;padding-left:10px;font-size:14px;margin-bottom:12px}
+#effects div{display:grid;grid-template-columns:70px 1fr}
+#lab #explain{min-height:0}
+#lab #mission{margin:8px 0 12px}
+@media(max-width:740px){
+ #lab #explain,#lab #mission,#effects,#travel{font-size:13px}
+ #effects{margin-bottom:5px}
+ #lab #room{height:260px}
+ #lab #mission{margin:4px 0}
+ #lab .demo{gap:3px}
+}
+/* #endregion */
+</style>
+<!-- #endregion -->
+
+<!-- #region 02 Visitor and print styles -->
+<!-- These rules style the guide, map, rewards and printed certificate. -->
+<style>
+
+/* Visitor tools and opening day */
+.visitLinks,.tourNav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto}
+.visitLinks button,.tourNav button,#mapLab{padding:7px 14px;border-radius:20px;border:1px solid #a29877;font-size:14px}
+#awardOpen,#tourOpen{background:#ffdf99;border-color:#b38638}
+#portrait span{background:linear-gradient(110deg,#b5863f,#ffe6a2 45%,#c1944f);border:2px ridge #e4bb70;font:bold 17px Georgia;color:#372413;min-width:84%;padding:4px 6px}
+#portrait em{display:block;font:italic 13px Georgia}
+#curator{font:italic 16px/1.4 Georgia;border-left:3px solid #b38638;padding:4px 12px;margin:12px 0;background:#f0e6cf}
+#feedback{margin-bottom:4px;min-height:24px}
+.visit[open]{display:block;width:min(580px,94vw);max-height:91dvh;padding:32px;box-shadow:0 16px 50px #0005}
+.visit h2{margin:8px 25px 18px 0;font-size:32px}
+.visit li{margin-bottom:12px}
+.visit ol{padding-left:22px}
+.visit small{color:#80622c}
+.visit .primary{padding:12px 18px;border-radius:6px;background:#204a40;color:white}
+.visit .corner{position:absolute;top:10px;right:10px;font-size:25px;width:38px;height:38px}
+#stops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#stops button{display:grid;text-align:left;padding:10px;background:#fffaf0;border:1px solid #c6b894;border-radius:7px}
+#stops [aria-current=true]{box-shadow:inset 0 0 0 2px #204a40}
+#stops b{font:19px Georgia;margin:3px 0}
+#stops span,#mapProgress{font-size:14px}
+#mapLab{margin-top:15px}
+#tour{text-align:center}
+#tourTitle{margin-right:0}
+#tourScene{position:relative;min-height:360px;border-radius:7px;padding:24px 10px}
+#tourScene.lamp{padding-top:56px}
+#tourScene .plaque{display:block}
+#tourScene svg:not(.cord){width:clamp(155px,28vh,240px)}
+#tourScene .note{width:min(400px,94%);text-align:left}
+#tourScene .note p{border:none;padding:0}
+.tourNav{justify-content:space-between;margin-bottom:0}
+#award{text-align:center;width:min(740px,95vw)}
+#diploma{background:#fffaf0;border:6px double #ad7c39;outline:1px solid #c4a76f;outline-offset:-13px;padding:40px 9%;margin:8px 0 20px;font:18px/1.5 Georgia}
+#awardTitle{font-size:clamp(28px,4vw,42px);margin:12px auto}
+#recipient{font:italic 32px Georgia;border-bottom:1px solid #ad7c39;padding:6px;overflow-wrap:anywhere}
+.signature{font:italic 30px Georgia;margin-top:16px}
+#honor{color:#885c16}
+#awardDate{font-size:14px;margin:6px auto}
+#visitorName{width:180px;padding:10px;font-size:16px;margin:8px;border-radius:4px;border:1px solid #ad986a}
+#preview{position:relative;isolation:isolate}
+.shimmer{pointer-events:none;position:absolute;inset:0;z-index:2;background:linear-gradient(110deg,transparent 30%,#ffdf8066 46%,#fffad8ad 50%,transparent 66%);animation:gild 950ms ease-out forwards}
+@keyframes gild{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@media(prefers-reduced-motion:reduce){.shimmer{display:none}}
+@media(max-width:600px){
+ .visit[open]{padding:22px 16px}
+ .visit h2{font-size:27px}
+ #portrait span{font-size:14px;padding:3px}
+ #portrait em{font-size:10px}
+ #stops b{font-size:16px}
+ #stops button{padding:8px}
+ #diploma{font-size:16px;padding:26px 8%}
+ #award .corner{top:0;right:0}
+}
+@media print{
+ body:has(#award[open])>*:not(#award){display:none!important}
+ #award[open]{position:static;max-height:none;width:100%;max-width:none;overflow:visible;padding:0;margin:0;box-shadow:none;background:white}
+ #award::backdrop{background:white}
+ #award>*:not(#diploma){display:none}
+ #diploma{break-inside:avoid}
+}
+</style>
+<!-- #endregion -->
+
+</head>
+<body>
+
+<!-- #region 03 Gallery and Felix -->
+<!-- JavaScript fills the empty wall with paintings. The portrait stays in the corner. -->
+<header><a href="fromscratch.html">← Main page</a><strong>HTML Museum</strong><div><output id="count"></output><br><button id="restart">Reset museum</button></div></header>
+<main>
+<div id="hall" aria-label="Exhibition hall"><div id="wall"></div></div>
+<aside id="watcher">
+  <button id="portrait" aria-label="Why is Felix following me?" aria-expanded="false" aria-controls="felixNote">
+    <svg id="felix" viewBox="0 0 1122 1402" aria-hidden="true">
+      <!-- Section 12 supplies the WebP for this image. The SVG shapes below animate the eyes. -->
+      <image id="felixPainting" width="1122" height="1402"/>
+      <defs>
+        <!-- Follow the painted lid margins. Only the pupils move inside these openings. -->
+        <clipPath id="eyeOpenings">
+          <path d="M542 211 Q588 191 637 187 C625 216 584 247 542 211Z"/>
+          <path d="M721 175 Q761 159 807 165 C797 192 751 214 721 175Z"/>
+        </clipPath>
+        <linearGradient id="ivory" x2="0" y2="1">
+          <stop stop-color="#8e6039"/><stop offset=".42" stop-color="#d6b17e"/><stop offset="1" stop-color="#f2d29d"/>
+        </linearGradient>
+      </defs>
+      <g id="gaze" clip-path="url(#eyeOpenings)" visibility="hidden">
+        <rect x="540" y="186" width="100" height="44" fill="url(#ivory)"/>
+        <rect x="720" y="162" width="90" height="38" fill="url(#ivory)"/>
+        <g id="pupils" fill="#342116" stroke="#51341c" stroke-width="2">
+          <circle cx="589" cy="197" r="17"/>
+          <circle cx="764" cy="169" r="15"/>
+        </g>
+      </g>
+    </svg>
+    <span>Felix <em>Curator Emeritus</em></span>
+  </button>
+  <div id="felixNote" hidden><i id="remark"></i><br><code>position: fixed</code> keeps me in the same spot on your screen while the wall moves.</div>
+</aside>
+<nav aria-label="Gallery walk">
+<button id="prev" aria-label="Walk left">←</button>
+<div><small id="number"></small><h1 id="name"></h1></div>
+<button id="next" aria-label="Walk right">→</button>
+</nav>
+<div class="visitLinks">
+  <button id="mapOpen">Museum map</button>
+  <button id="helpOpen">Visitor guide</button>
+  <button id="tourOpen" hidden>Walkthrough</button>
+  <button id="awardOpen" hidden>Certificate</button>
+</div>
+<button id="inspect"></button>
+<button class="libraryOpen" aria-haspopup="dialog">Code library</button>
+<button id="labOpen">Positioning exhibit → <span id="labCount"></span></button>
+<p id="guide">Walk with ← → or select a painting. Press Enter to inspect it.</p>
+</main>
+<!-- #endregion -->
+
+<!-- #region 04 Restoration editor -->
+<!-- The two previews share the same layout. Only the left preview follows the editor. -->
+<dialog id="studio" aria-labelledby="title">
+<button id="close" aria-label="Return to gallery">×</button>
+<div class="comparison">
+  <figure><figcaption>Your work</figcaption><div class="scene" id="preview"></div></figure>
+  <figure><figcaption>Restored</figcaption><div class="scene" id="target" role="img" aria-describedby="task" aria-label="Restored example"></div></figure>
+</div>
+<section>
+<small id="kind"></small> <button class="libraryOpen" aria-haspopup="dialog">Code library</button>
+<h2 id="title"></h2>
+<p id="task" hidden></p>
+<p id="lightSample" hidden>Gallery light <code>#ffedbd</code></p>
+<p id="borderTarget" hidden>Use an <b>8px</b> border on all four sides.</p>
+<p id="paddingTarget" hidden>Mat spacing <b>10px</b> on all four sides</p>
+<p id="goldTarget" hidden>Gallery frame color <code>#ad7c39</code></p>
+<p id="bonus" hidden>★ Bonus for centering the Hours heading</p>
+<div id="tabs" role="tablist" aria-label="Level code">
+  <button id="htmlTab" role="tab" aria-controls="codePanel">HTML</button>
+  <button id="cssTab" role="tab" aria-controls="codePanel">CSS</button>
+</div>
+<div id="codePanel" role="tabpanel">
+<textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+</div>
+<div class="actions"><button id="check">Check repair</button><button id="hint">Hint</button><button id="reset">Reset tab</button></div>
+<p role="status" id="feedback"></p>
+<div id="curator" hidden></div>
+</section>
+</dialog>
+<!-- #endregion -->
+
+<!-- #region 05 Positioning playground -->
+<!-- The iframe gives Box B its own scrolling window. The srcdoc attribute holds the whole mini page. -->
+<dialog id="lab" aria-labelledby="labTitle">
+  <button id="labClose" aria-label="Return to gallery">×</button>
+  <div class="demo">
+    <!-- The browser reads &lt; and &gt; in srcdoc as angle brackets in the embedded HTML. -->
+    <iframe id="room" title="Scrollable gallery with Boxes A, B and C" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Box B positioning playground&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+body{margin:0;background:#183d35;color:#fff5d9;font:14px system-ui;padding:0 clamp(10px,5vw,20px) 60vh}
+header{height:44px;text-align:center;padding-top:14px;letter-spacing:2px;font-size:12px}
+.container{position:relative;min-height:500px;border:2px dashed #e2c58885;padding:15px;background:radial-gradient(#ffffff14 1px,transparent 1px) 0 0/20px 20px,#31594e}
+.demo-box{width:clamp(46px,calc(100vw - 250px),100px);height:45px;line-height:45px;margin-bottom:10px;text-align:center;font-weight:bold;border-radius:6px;box-shadow:0 2px 5px #17252266;background:#f9edd1;color:#183d35}
+#boxB{background:#ffda75;color:#182f2b;z-index:1}
+@media(max-width:316px){.container{padding:10px}body{padding-inline:5px}.demo-box{font-size:12px}}
+#start{height:0;position:relative}
+[data-mode=relative] #start:after{content:&quot;&quot;;display:block;width:var(--width);height:var(--height);border:2px dashed #89f7da;box-sizing:border-box;border-radius:4px}
+aside{padding:20px 0;text-align:center;font:22px Georgia}
+aside figure{height:130px;background:radial-gradient(circle at 65% 32%,#fff4c9 0 19px,transparent 20px),linear-gradient(155deg,transparent 54%,#264846 54%),linear-gradient(28deg,#bf603e 42%,#f8bc71 42%);margin:14px 0;border:6px ridge #c69653}
+[data-mode=absolute] .container{border-color:#89f7da}
+[data-mode=fixed]:after{content:&quot;&quot;;position:fixed;inset:0;border:2px dashed #89f7da;pointer-events:none}
+svg{z-index:2;position:fixed;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible}
+#origin{position:fixed;z-index:3;pointer-events:none;background:#89f7da;color:#102d28;border-radius:5px;padding:5px 8px;font:bold 12px system-ui;white-space:nowrap;box-shadow:0 1px 4px #102d28}
+[data-mode=absolute] header,[data-mode=fixed] header{visibility:hidden}
+[data-mode=relative] #start:after{content:&quot;B’s spot&quot;;color:#89f7da;font:11px/39px system-ui;text-align:center}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;GALLERY I&lt;/header&gt;
+&lt;article class=&quot;container&quot;&gt;
+  &lt;div class=&quot;demo-box&quot;&gt;Box A&lt;/div&gt;
+  &lt;div id=&quot;start&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;demo-box&quot; id=&quot;boxB&quot;&gt;Box B&lt;/div&gt;
+  &lt;div class=&quot;demo-box&quot;&gt;Box C&lt;/div&gt;
+&lt;/article&gt;
+&lt;aside&gt;Gallery II&lt;figure&gt;&lt;/figure&gt;&lt;/aside&gt;
+&lt;svg aria-hidden=&quot;true&quot;&gt;
+  &lt;polyline id=&quot;leader&quot; fill=&quot;none&quot; stroke=&quot;#89f7da&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;3 3&quot;/&gt;
+  &lt;path stroke=&quot;#112721&quot; stroke-width=&quot;5&quot; fill=&quot;none&quot;/&gt;
+  &lt;path stroke=&quot;#89f7da&quot; stroke-width=&quot;3&quot; fill=&quot;none&quot;/&gt;
+  &lt;circle r=&quot;6&quot; fill=&quot;#89f7da&quot; stroke=&quot;#183d35&quot; stroke-width=&quot;2&quot;/&gt;
+  &lt;rect id=&quot;finish&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;2&quot; fill=&quot;#ffda75&quot; stroke=&quot;#183d35&quot; stroke-width=&quot;2&quot;/&gt;
+&lt;/svg&gt;
+&lt;div id=&quot;origin&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+const boxB = document.querySelector('#boxB');
+const start = document.querySelector('#start');
+const article = document.querySelector('article');
+const dot = document.querySelector('circle');
+const tag = document.querySelector('#origin');
+const leader = document.querySelector('#leader');
+const finish = document.querySelector('#finish');
+const names = {
+  static:'In line · no offset',
+  relative:'Start · B’s usual spot',
+  absolute:'Start · card corner',
+  fixed:'Start · window corner'
+};
+function markStart(mode,x,y,end) {
+  tag.textContent = names[mode] || '';
+  const w = tag.offsetWidth, h = tag.offsetHeight;
+  const edge = document.documentElement.clientWidth-w-8;
+  const inLine = mode==='relative' || mode==='static';
+  let left = inLine ? Math.min(edge,x+end.width+12) : Math.min(edge,x+32);
+  let top = inLine ? y-h-13 : y-h-8;
+  if (mode==='fixed') {
+    // Keep the callout clear of the moving box and the close button.
+    left = Math.min(edge-34,Math.max(14,end.right+10));
+    top = 10;
+    if (end.top&lt;top+h+4 &amp;&amp; end.right&gt;left-4 &amp;&amp; end.left&lt;left+w+4) {
+      left = edge;
+      top = end.bottom+10;
+    }
+  }
+  tag.style.left = left+'px';
+  tag.style.top = top+'px';
+  const elbow = inLine ? (left+6)+','+(y-5) : '';
+  leader.setAttribute('points',x+','+y+' '+elbow+' '+(left+6)+','+(top+h/2));
+  finish.setAttribute('x',end.left-4.5);
+  finish.setAttribute('y',end.top-4.5);
+  finish.style.display = Math.hypot(end.left-x,end.top-y)&gt;12 ? '' : 'none';
+}
+function draw() {
+  const mode = document.body.dataset.mode;
+  const normal = start.getBoundingClientRect();
+  const box = article.getBoundingClientRect();
+  const end = boxB.getBoundingClientRect();
+  let x = normal.left, y = normal.top;
+  if (mode==='absolute') { x = box.left+article.clientLeft; y = box.top+article.clientTop; }
+  if (mode==='fixed') { x=0; y=0; }
+  markStart(mode,x,y,end);
+  dot.setAttribute('cx',x);
+  dot.setAttribute('cy',y);
+  dot.setAttribute('r',mode==='fixed' ? 11 : 6);
+  for (const line of document.querySelectorAll('path')) {
+    line.setAttribute('d','M '+x+' '+y+' H '+end.left+' V '+end.top);
+  }
+  start.style.setProperty('--width',end.width+'px');
+  start.style.setProperty('--height',end.height+'px');
+}
+window.addEventListener('scroll',()=&gt;{
+  draw();
+  parent.postMessage({galleryScrolled:scrollY&gt;40},'*');
+});
+window.addEventListener('resize',draw);
+window.addEventListener('message', event =&gt; {
+  if (event.source !== parent) return;
+  const data = event.data;
+  if (data==='scroll') window.scrollTo(0,window.scrollY&gt;40 ? 0 : article.offsetTop+article.offsetHeight+10);
+  if (data==='top') window.scrollTo(0,0);
+  if (!['static','relative','absolute','fixed'].includes(data?.mode)) return;
+  document.body.dataset.mode = data.mode;
+  boxB.style.position = data.mode;
+  boxB.style.left = data.x+'px';
+  boxB.style.top = data.y+'px';
+  draw();
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+    <div class="measurements">
+      <div id="anchorKey" aria-live="polite"></div>
+      <div id="travel"></div>
+    </div>
+    <div class="labTools"><button id="scrollRoom">Scroll down ↓</button><button id="zeroRoom">Zero offsets</button><button id="resetRoom">Reset view</button></div>
+  </div>
+  <section>
+    <small id="stage"></small>
+    <h2 id="labTitle">Where does Box B start?</h2>
+    <p id="mission">Pick a position, move the sliders, then scroll inside the gallery.</p>
+    <label for="position">Position</label>
+    <select id="position"></select>
+    <p id="explain" aria-live="polite"></p>
+    <div id="effects">
+      <div><b>Box C</b> <span id="spaceEffect"></span></div>
+      <div><b>On scroll</b> <span id="scrollEffect"></span></div>
+    </div>
+    <div id="offsets">
+      <label>Top ↓ <input type="range" id="topOffset" min="0" max="200" value="0"><output id="topValue"></output></label>
+      <label>Left → <input type="range" id="leftOffset" min="0" max="200" value="0"><output id="leftValue"></output></label>
+    </div>
+    <pre><span id="anchorRule"></span>#boxB {
+  position: <b id="mode"></b>;
+  <span id="distances">top: <b id="yCode"></b>;
+  left: <b id="xCode"></b>;</span>
+}</pre>
+    <button id="verify">Try the challenges</button>
+    <button id="explore" hidden>Free play</button>
+    <button class="libraryOpen" aria-haspopup="dialog">Code library</button>
+    <p id="result" role="status"></p>
+  </section>
+</dialog>
+<!-- #endregion -->
+
+
+<!-- #region 06 Code library window -->
+<!-- The library script fills the examples area when you choose a topic. -->
+<dialog id="library" aria-labelledby="libraryTitle">
+  <div class="shelf">
+    <button id="libraryClose" aria-label="Close code library">×</button>
+    <h2 id="libraryTitle">Code library</h2>
+    <input type="search" id="lookup" aria-label="Search starter code" placeholder="Search tags, properties or artwork…">
+    <div id="topics" role="group" aria-label="Library topics"></div>
+  </div>
+  <div id="examples"></div>
+</dialog>
+<!-- #endregion -->
+
+
+<!-- #region 07 Welcome, map and certificate -->
+<!-- Each dialog is a popup. Buttons in the gallery open these by their IDs. -->
+<dialog class="visit" id="welcome" aria-labelledby="welcomeTitle">
+  <small>Visitor guide · HTML Museum</small>
+  <h2 id="welcomeTitle">Welcome, restorer</h2>
+  <p>Opening day is almost here. Felix, our curator, has found a crooked sign, a broken light and several suspicious frames.</p>
+  <ol>
+    <li>Pick a painting or walk with the arrow keys. The <b>Museum map</b> shows what still needs work.</li>
+    <li>Compare <b>Your work</b> with <b>Restored</b>. Edit the HTML for the words and structure, and the CSS for the styling.</li>
+    <li>Use the <b>Code library</b> for examples. Select <b>Check repair</b> to save credit for each fix.</li>
+  </ol>
+  <p>Finish the 18 repairs and four positioning challenges to earn your certificate. The gold star is optional.</p>
+  <button class="primary dismiss">Enter the gallery →</button>
+</dialog>
+<dialog class="visit" id="museumMap" aria-labelledby="mapTitle">
+  <button class="dismiss corner" aria-label="Close map">×</button>
+  <small>Gallery I · Choose a stop</small><h2 id="mapTitle">Museum map</h2>
+  <div id="stops"></div>
+  <button id="mapLab"></button>
+  <p id="mapProgress"></p>
+</dialog>
+<dialog class="visit" id="tour" aria-labelledby="tourTitle">
+  <button class="dismiss corner" aria-label="Exit walkthrough">×</button>
+  <small id="tourStep"></small><h2 id="tourTitle"></h2>
+  <div id="tourScene" class="scene reading"></div>
+  <div class="tourNav"><button id="tourPrev">← Back</button><button id="tourNext">Next →</button></div>
+</dialog>
+<dialog class="visit" id="award" aria-labelledby="awardTitle">
+  <button class="dismiss corner" aria-label="Close certificate">×</button>
+  <div id="diploma">
+    <small>HTML Museum · Gallery I</small>
+    <h2 id="awardTitle">Certificate of Restoration</h2>
+    <p>The HTML Museum recognizes</p>
+    <div id="recipient"></div>
+    <p>as an <b>HTML Museum Restorer</b> for restoring all eight exhibits and completing all four CSS positioning challenges.</p>
+    <div id="honor"></div>
+    <div class="signature">Felix</div>
+    <small>Curator Emeritus</small>
+    <p id="awardDate"></p>
+  </div>
+  <label for="visitorName">Your name (optional)</label>
+  <input id="visitorName" maxlength="60" autocomplete="off" placeholder="Museum visitor">
+  <button id="printAward" class="primary">Print / Save PDF</button>
+</dialog>
+<!-- #endregion -->
+
+
+<!-- #region 08 Game, artwork and grading -->
+<!-- The scripts run after the HTML so they can find the page elements by ID. -->
+
+<script>
+const $ = id => document.getElementById(id);
+const dialog = document.querySelector('dialog');
+const editor = $('editor');
+
+// #region Art and lesson content
+// Each artwork includes a name, background, SVG shapes, hint, property, starting value and goal. Index 0 is the entrance.
+const works = [
+  ['Amber Coast','#ffcd85','<circle cx="126" cy="54" r="33" fill="#eb612e"/><path fill="#136163" d="M0 88H200V180H0z"/><path fill="#ffc56d" d="M106 93h43l-37 5 25 4-30 5 18-5-21-4 18-3z"/><path fill="#1c3834" d="M0 32l54 35 20 44 55 12 24 57H0z"/>',
+   'The frame is much too thick. Set the border width to 8px on every side.', 'border-width','68px','8px'],
+  ['High Country','#adcdd0','<circle fill="#fff6d9" cx="46" cy="40" r="23"/><path fill="#44607c" d="M0 110L85 23l38 53 34-26 43 47v83H0z"/><path fill="#fff6d9" d="M48 61l37-38 38 53-36-24-10 13-1-17z"/><path fill="#203d46" d="M0 82q93 70 200 26v72H0z"/>',
+   'The paper mat is uneven. Give the art 10px of padding on every side.', 'padding','4px 34px 22px 2px','10px'],
+  ['Night Bloom','#202947','<g fill="#ee927a">'+Array.from({length:10},(_,i)=>'<ellipse cx="100" cy="47" rx="15" ry="38" transform="rotate('+i*36+' 100 90)"/>').join('')+'</g><circle cx="100" cy="90" r="26" fill="#efbd4f"/>',
+   'The painting is hanging at an angle. Remove the rotation or set transform to none.', 'transform','rotate(12deg)','none'],
+  ['The Courtyard','#e7a473','<path fill="#a63f26" d="M0 0h200v180H0z"/><path fill="#ffe1a6" d="M42 180V83a58 58 0 0 1 116 0v97z"/><path fill="#346e70" d="M42 110h116v70H42z"/><path fill="#502c38" d="M0 180l158-70v70z"/><circle cx="111" cy="69" r="17" fill="#ed783c"/>',
+   'The title looks like ordinary paragraph text. Change its opening and closing tags to a heading (for example, h3). Keep the title.', 'h3','p'],
+  ['Blue Hour','#374a82','<circle cx="140" cy="46" r="30" fill="#ffe1ac"/><path fill="#8278ab" d="M0 57q140 95 200 5v118H0z"/><path fill="#192d50" d="M0 120q80-64 200-12v72H0z"/><path fill="#ebae86" d="M94 97l40-38v38zM91 100h55l-10 9h-33z"/>',
+   'The year is missing its fine print. Wrap 1926 in a small element beneath the heading.', 'small','1926'],
+  ['Olive Grove','#f8d78e','<circle cx="55" cy="53" r="32" fill="#e9804d"/><path fill="#ad612e" d="M0 85q100-48 200 3v92H0z"/><path fill="#828542" d="M0 80l200 55v45H0z"/><path fill="#284937" d="M0 160l200-69v89H0z"/><g fill="#183b34"><ellipse cx="138" cy="76" rx="12" ry="55"/><ellipse cx="164" cy="88" rx="8" ry="37"/></g>',
+   'The artwork has faded. Remove the opacity override or set it to 1 to bring back the full color.', 'opacity','0.25','1']
+];
+works.unshift(['Main entrance','','','The museum banner hangs crooked. Straighten it by deleting the transform line or setting it to none.','transform','rotate(-11deg)','none']);
+works.push(['Golden Moon','#182742','<circle cx="100" cy="81" r="52" fill="#ffdb76"/><path fill="#48737a" d="M0 120Q60 93 118 127T200 111V180H0Z"/><path fill="#101e32" d="M0 156Q114 105 200 151V180H0Z"/>',
+  'Match the other frames by setting border-color to #ad7c39 or removing the pink override.','border-color','hotpink','#ad7c39']);
+
+// Each note supplies the intact text and the markup to restore.
+const notes = [
+  ['Change Untitled to HTML Museum inside the title element in the head.', '<head>\n  <title>Untitled</title>\n</head>', '<head>\n  <title>HTML Museum</title>\n</head>'],
+  ['Wrap this observation in a paragraph using p.', 'A broken line of light leads from the sun to the rocky shore.'],
+  ['Turn the first line into a heading (for example, h3). Keep the paragraph below it.', 'Snow and shadow\n<p>A white zigzag separates sunlit snow from blue rock.</p>', '<h3>Snow and shadow</h3>\n<p>A white zigzag separates sunlit snow from blue rock.</p>'],
+  ['Make a bulleted list of the three colors. Wrap the li elements in ul.', '<p>Three colors shape the bloom.</p>\n<li>Coral petals</li>\n<li>Gold center</li>\n<li>Navy sky</li>'],
+  ['Emphasize the word arch with em inside the paragraph.', '<p>The arch frames a second view of the sea.</p>'],
+  ['Show the order in which the eye travels. Change the unordered list to an ordered list using ol.', '<p>Follow the light.</p>\n<ul>\n  <li>Moon</li>\n  <li>Sail</li>\n  <li>Water</li>\n</ul>'],
+  ['Mark the words two trees as important with strong.', '<p>The two trees stand upright against the sloping fields.</p>'],
+  ['Wrap the observation in a paragraph. Put the artwork name inside cite.', 'In Golden Moon, a circle of light echoes the gold frame.']
+];
+notes[1][2] = '<p>'+notes[1][1]+'</p>';
+notes[3][2] = notes[3][1].replace('</p>', '</p>\n<ul>')+'\n</ul>';
+notes[4][2] = notes[4][1].replace('arch','<em>arch</em>');
+notes[5][2] = notes[5][1].replaceAll('ul>', 'ol>');
+notes[6][2] = notes[6][1].replace('two trees','<strong>two trees</strong>');
+notes[7][2] = '<p>'+notes[7][1].replace('Golden Moon','<cite>Golden Moon</cite>')+'</p>';
+// #endregion
+
+// #region Progress and starting code
+// localStorage remembers completed repairs in this browser. The code function builds editable examples.
+let index = 0, active = 'html', passed = false;
+const key = i => 'museum-v1-' + (i-1);
+function saved(k) {
+  try { return localStorage.getItem(k)==='done'; } catch { return false; }
+}
+const repaired = works.map((_,i)=>saved(key(i)));
+const written = works.map((_,i)=>saved(key(i)+'-note'));
+const bulbLevel = 3; // Night Bloom
+const bulbKey = 'museum-night-bloom-light-color';
+let bulbDone = saved(bulbKey);
+const warmLight = '#ffedbd';
+const darkLight = '#26332f';
+const lampRule = fixed => '.light {\n  color: '+(fixed ? warmLight : darkLight)+';\n}';
+function lightScene(host, enabled, input) {
+  host.classList.toggle('lamp',enabled);
+  host.style.removeProperty('--beam');
+  host.classList.remove('unlit');
+  if (!enabled && !host.classList.contains('bay')) return true;
+  const fixture = document.createElement('span');
+  fixture.className = 'light';
+  fixture.setAttribute('aria-hidden','true');
+  host.prepend(fixture);
+  if (!enabled) return true;
+
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(input);
+  fixture.style.color = darkLight;
+  for (const rule of sheet.cssRules) {
+    if (rule.selectorText && fixture.matches(rule.selectorText) && rule.style.color) {
+      fixture.style.color = rule.style.color;
+    }
+  }
+  const color = getComputedStyle(fixture).color;
+  if (color === 'rgb(255, 237, 189)') return true;
+  const lit = color !== 'rgb(38, 51, 47)' && color !== 'rgba(0, 0, 0, 0)';
+  host.classList.toggle('unlit',!lit);
+  host.style.setProperty('--beam',lit ? color : 'transparent');
+  return false;
+}
+const hoursKey = 'museum-hours-v2';
+const bonusKey = 'museum-centered-hours';
+let hoursDone = saved(hoursKey);
+let centered = hoursDone && saved(bonusKey);
+
+const hours = ['Mon 9am-4pm','Wed 11am-7pm','Sat 10am-5pm'];
+const hoursList = '<ul>\n'+hours.map(day=>'  <li>'+day+'</li>').join('\n')+'\n</ul>';
+function scheduleCode(center) {
+  return (center ? '<h3 style="text-align: center">Hours</h3>' : '<h3>Hours</h3>')+'\n'+hoursList;
+}
+const css = i => !!works[i][6];
+function code(i, fixed) {
+  const [name,,,,prop,bad,good] = works[i];
+  if (good) return (i ? '.frame' : '.sign')+' {\n  '+prop+': '+(fixed ? good : bad)+';\n}';
+  if (prop === 'h3') return fixed ? '<h3>'+name+'</h3>' : '<p>'+name+'</p>';
+  return '<h3>'+name+'</h3>\n'+(fixed ? '<small>1926</small>' : bad);
+}
+// #endregion
+
+// #region Checking CSS and HTML
+// Read the styles the browser actually applies and compare the structure of the HTML.
+// Compare the browser's rendered values, including all four sides of a box.
+function checkStyle(target, input, prop, goal) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(input.includes('{') ? input : '* {'+input+'}');
+  const sides = ['top','right','bottom','left'];
+  const properties = prop === 'padding' ? sides.map(side=>'padding-'+side)
+    : prop.startsWith('border-') ? sides.map(side=>'border-'+side+prop.slice(6)) : [prop];
+  let applied = false;
+  for (const rule of sheet.cssRules) {
+    if (!rule.selectorText || !target.matches(rule.selectorText)) continue;
+    for (const name of properties) {
+      const value = rule.style.getPropertyValue(name);
+      if (!value || /var\s*\(/i.test(value)) continue;
+      target.style.setProperty(name,value);
+      applied = true;
+    }
+  }
+
+  // A removed override is valid. A misspelled property or selector isn't a repair.
+  if (!applied) {
+    const remaining = input.replace(/\/\*[\s\S]*?\*\//g,'')
+      .replace(/(?:\.hours\s+h3|\.light)\s*\{[^{}]*\}/g,'').trim();
+    if (remaining && !/^[^{}]*\{[;\s]*\}$/.test(remaining)) return false;
+  }
+  const style = getComputedStyle(target);
+  if (prop === 'transform') {
+    return style.transform === 'none' || new DOMMatrix(style.transform).isIdentity;
+  }
+  if (prop === 'border-color') goal = 'rgb(173, 124, 57)';
+  return properties.every(name=>style.getPropertyValue(name) === goal);
+}
+
+// Parse inert markup and copy only the text and elements supported by the museum.
+function showMarkup(box, html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const allowed = /^(p|h[1-6]|small|ul|ol|li|em|strong|cite|span|div|section|article|header|b|i|br)$/;
+  function copy(parent, source) {
+    for (const node of source.childNodes) {
+      if (node.nodeType === 3) parent.append(node.data);
+      else if (allowed.test(node.localName)) {
+        const child = document.createElement(node.localName);
+        if (box.classList.contains('hours')) {
+          const align = node.style.textAlign || node.getAttribute('align')?.toLowerCase();
+          if (['left','center','right','start','end'].includes(align)) child.style.textAlign = align;
+        }
+        parent.append(child);
+        copy(child,node);
+      }
+    }
+  }
+  box.replaceChildren();
+  copy(box,template.content);
+}
+const words = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+function checkMarkup(box, input, solution) {
+  showMarkup(box,input);
+  const expected = document.createElement('div');
+  expected.innerHTML = solution;
+  const list = expected.querySelector('ul,ol');
+  if (list) {
+    const actual = box.querySelector(list.localName);
+    if (!actual) return false;
+    const items = el => [...el.querySelectorAll(':scope > li')].map(li=>words(li.textContent));
+    const a = items(actual), b = items(list);
+    if (list.localName === 'ul') { a.sort(); b.sort(); }
+    if (a.length !== b.length || a.some((item,i)=>item!==b[i])) return false;
+    // Compare the surrounding prose separately so unordered items can move.
+    const copy = box.cloneNode(true);
+    copy.querySelector(list.localName).remove();
+    list.remove();
+    if (words(copy.textContent)!==words(expected.textContent)) return false;
+  } else if (words(box.textContent)!==words(expected.textContent)) return false;
+  return [...expected.querySelectorAll('h3,p,small,em,strong,cite')].every(el=>{
+    const selector = el.localName==='h3' ? 'h1,h2,h3,h4,h5,h6' : el.localName;
+    return [...box.querySelectorAll(selector)].some(node=>words(node.textContent)===words(el.textContent));
+  });
+}
+// #endregion
+
+// #region Building the gallery
+// The paint function draws one piece. The update function refreshes the wall and score.
+function paint(host,i,input) {
+  const [name,bg,art,,prop,,goal] = works[i];
+  host.innerHTML = '<div class="piece"><div class="frame"><svg viewBox="0 0 200 180" role="img" aria-label="'+name+'"><rect width="200" height="180" fill="'+bg+'"/>'+art+'</svg></div><div class="plaque"></div></div>';
+  if (!i) host.innerHTML = `
+    <div class="piece entrance">
+      <div class="sign">HTML Museum</div>
+      <div class="hangingPoster">
+        <svg class="cord" viewBox="0 0 220 60" aria-hidden="true">
+          <path d="M16 55 L110 6 L204 55" fill="none" stroke="#e4c58d" stroke-width="2"/>
+          <circle cx="110" cy="6" r="6" fill="#795026"/>
+          <circle cx="109" cy="5" r="4" fill="#f4cb77"/>
+          <circle cx="108" cy="4" r="1.6" fill="#fff5d2"/>
+          <g fill="#594121" stroke="#c5974d" stroke-width="2">
+            <circle cx="16" cy="55" r="3"/><circle cx="204" cy="55" r="3"/>
+          </g>
+        </svg>
+        <div class="poster">
+          <div class="welcome">Welcome</div>
+          <div class="hours">${hoursDone ? scheduleCode(centered) : hours.join(' ')}</div>
+        </div>
+      </div>
+    </div>`;
+  const plaque = host.querySelector('.plaque');
+  if (css(i)) {
+    if (plaque) plaque.textContent = name;
+    return checkStyle(host.querySelector(i ? '.frame' : '.sign'),input,prop,goal);
+  }
+  return checkMarkup(plaque,input,code(i,true));
+}
+function progressAt(i) {
+  return Number(repaired[i])+Number(written[i])+Number(!i && hoursDone)+Number(i===bulbLevel && bulbDone);
+}
+function update() {
+  const total = Number(bulbDone) + Number(hoursDone) + repaired.filter(Boolean).length + written.filter(Boolean).length;
+  const maximum = works.length*2+2;
+  $('count').textContent = total+' / '+maximum+' fixed'+(centered?' ★':'');
+  $('number').textContent = index ? 'Gallery I · 0'+index : 'Welcome';
+  $('name').textContent = works[index][0];
+  $('inspect').textContent = complete(index) ? 'Review exhibit' : index ? 'Inspect artwork' : 'Restore entrance';
+  $('prev').disabled = !index;
+  $('next').disabled = index===works.length-1;
+  $('guide').textContent = total===maximum ? 'Exhibition restored! Every work is ready for opening day.' : !index ? 'Restore the sign, hours and tab title, then walk right to see the paintings.' : 'Walk with ← → or select a painting. Press Enter to inspect it.';
+  const wall = $('wall');
+  wall.style.transform = 'translateX(-'+((index+.5)*100/works.length)+'%)';
+  [...wall.children].forEach((bay,i)=>{
+    bay.setAttribute('aria-current',i===index);
+    bay.setAttribute('aria-label',works[i][0]+(complete(i) ? ', restored' : ', needs repair'));
+    paint(bay,i,code(i,repaired[i]));
+    bay.classList.toggle('oversized',i===1 && !repaired[i]);
+    lightScene(bay,i===bulbLevel,lampRule(bulbDone));
+    const count = progressAt(i);
+    if(count) bay.querySelector('.piece').insertAdjacentHTML('beforeend','<span class="seal">'+(complete(i) ? '✓ RESTORED' : count+' / '+(!i || i===bulbLevel ? 3 : 2)+' FIXED')+'</span>');
+  });
+}
+function complete(i) {
+  return repaired[i] && written[i] && (i !== 0 || hoursDone) && (i !== bulbLevel || bulbDone);
+}
+// #endregion
+
+// #region HTML and CSS drafts
+// Each level has its own pair of files. Switching tabs keeps the other draft.
+function files(i, solved = false, reset = false) {
+  const art = solved || (!reset && repaired[i]);
+  const note = notes[i][solved || (!reset && written[i]) ? 2 : 1];
+  const style = css(i) ? code(i,art) : '';
+  if (!i) {
+    const poster = solved || (!reset && hoursDone) ? scheduleCode(false) : hours.join('\n');
+    return {
+      html: note+'\n\n<body>\n'+poster+'\n</body>',
+      css: style+'\n\n.hours h3 {\n  text-align: '+(solved || (!reset && centered) ? 'center' : 'left')+';\n}'
+    };
+  }
+  const label = css(i) ? '' : '<div class="plaque">\n'+code(i,art)+'\n</div>\n\n';
+  const light = i===bulbLevel ? '\n\n'+lampRule(solved || (!reset && bulbDone)) : '';
+  return {html:label+note, css:style+light};
+}
+const draftKey = i => 'museum-file-'+i;
+function loadDraft(i) {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey(i)));
+    if (typeof draft?.html === 'string' && typeof draft.css === 'string') {
+      if (i===7 && repaired[i] && !draft.galleryFrame) {
+        draft.css = draft.css.replace(/(border-color\s*:\s*)(?:gold\b|#ffd700\b|rgb\(255,\s*215,\s*0\))/gi,'$1#ad7c39');
+      }
+      if (!css(i) && draft.css==='.note {\n  text-align: left;\n}') draft.css = '';
+      if (i===1 && !repaired[i] && draft.css==='.frame {\n  border-width: 30px;\n}') {
+        draft.css = code(i,false);
+      }
+      if (i===bulbLevel && !draft.colorLamp) {
+        draft.html = draft.html.replace(/<img\b[^>]*\bbulb\.svg[^>]*>\s*/i,'');
+        draft.css += '\n\n'+lampRule(bulbDone);
+      }
+      return draft;
+    }
+  } catch {}
+  return files(i);
+}
+const drafts = works.map((_,i)=>loadDraft(i));
+function saveDraft() {
+  if (index===7) drafts[index].galleryFrame = true;
+  if (index===bulbLevel) drafts[index].colorLamp = true;
+  try { localStorage.setItem(draftKey(index),JSON.stringify(drafts[index])); } catch {}
+}
+
+// #endregion
+
+// #region Live preview
+// Rebuild the preview on each edit and show which parts already match.
+// Keep learner styles inside this scene and limit them to presentation properties.
+function styleText(host, input) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(input);
+  for (const rule of sheet.cssRules) {
+    if (!rule.selectorText) continue;
+    for (const element of host.querySelectorAll('.hours,.hours *, .note,.note *, .plaque,.plaque *')) {
+      if (!element.matches(rule.selectorText)) continue;
+      for (const prop of ['text-align','color','font-weight','font-style','text-decoration-line']) {
+        const value = rule.style.getPropertyValue(prop);
+        if (value && !element.style.getPropertyValue(prop)) element.style.setProperty(prop,value);
+      }
+    }
+  }
+}
+function renderLevel(host, draft) {
+  const {html,css:style} = draft;
+  const doc = document.implementation.createHTMLDocument('');
+  doc.documentElement.innerHTML = html;
+  const label = doc.body.querySelector('.plaque');
+  const art = paint(host,index,css(index) ? style : label?.innerHTML || '');
+  const light = lightScene(host,index===bulbLevel,style);
+  const card = document.createElement('div');
+  card.className = 'note';
+  host.append(card);
+  let note, schedule = true, star = false;
+  if (index) {
+    if (!css(index)) label?.remove();
+    note = checkMarkup(card,doc.body.innerHTML,notes[index][2]);
+    styleText(host,style);
+  } else {
+    const title = doc.head.querySelector('title')?.textContent.trim();
+    card.textContent = '▣  '+(title || 'Untitled')+'     ×';
+    note = words(title || '') === 'htmlmuseum';
+    const box = host.querySelector('.hours');
+    schedule = checkMarkup(box,doc.body.innerHTML,scheduleCode(false));
+    styleText(host,style);
+    if (schedule) {
+      const heading = box.querySelector('h1,h2,h3,h4,h5,h6');
+      const list = box.querySelector('ul');
+      schedule = !heading.contains(list) && Boolean(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING);
+      star = schedule && getComputedStyle(heading).textAlign === 'center';
+    }
+  }
+  return {art,note,schedule,star,light};
+}
+function preview() {
+  passed = false;
+  $('curator').hidden = true;
+  $('check').textContent = 'Check repair';
+  $('feedback').textContent = '';
+  $('hint').textContent = 'Hint';
+  const state = renderLevel($('preview'),drafts[index]);
+  $('htmlTab').classList.toggle('ready',state.note && state.schedule && (css(index) || state.art));
+  $('cssTab').classList.toggle('ready',css(index) && state.art && state.light);
+  return state;
+}
+function selectFile(type) {
+  active = type;
+  for (const name of ['html','css']) {
+    const tab = $(name+'Tab');
+    tab.setAttribute('aria-selected',String(type===name));
+    tab.tabIndex = type===name ? 0 : -1;
+  }
+  $('codePanel').setAttribute('aria-labelledby',type+'Tab');
+  editor.setAttribute('aria-label',type.toUpperCase()+' code for '+works[index][0]);
+  editor.value = drafts[index][type];
+  editor.placeholder = type==='css' && !css(index) ? 'Both repairs use HTML. You can experiment with .note styles here.' : '';
+  $('hint').textContent = 'Hint';
+  if (!passed) $('feedback').textContent = '';
+}
+// #endregion
+
+// #region Opening and checking a repair
+// Hints follow the selected tab. Check repair awards credit for each completed part.
+function inspect() {
+  $('title').textContent = works[index][0];
+  $('kind').textContent = 'Exhibit '+(index+1)+' / '+works.length;
+  $('lightSample').hidden = index !== bulbLevel;
+  $('borderTarget').hidden = index !== 1;
+  $('paddingTarget').hidden = index !== 2;
+  $('goldTarget').hidden = index !== 7;
+  $('cssTab').textContent = css(index) ? 'CSS' : 'CSS (optional)';
+  $('bonus').hidden = index !== 0;
+  $('bonus').textContent = centered ? '★ Centered heading bonus earned' : '★ Bonus for centering the Hours heading';
+  $('task').textContent = works[index][3]+' '+notes[index][0]+(index ? '' : ' Add an Hours heading above an unordered list.')+
+    (index===bulbLevel ? ' Restore the light to '+warmLight+'.' : '');
+  if (!dialog.open) dialog.showModal();
+  for (const host of [$('preview'),$('target')]) host.classList.add('reading');
+  renderLevel($('target'),files(index,true));
+  preview();
+  selectFile(index===bulbLevel && !bulbDone ? 'css' : css(index) && !repaired[index] ? 'css' : 'html');
+  dialog.scrollTop = 0;
+  $(active+'Tab').focus({preventScroll:true});
+}
+$('htmlTab').onclick = () => selectFile('html');
+$('cssTab').onclick = () => selectFile('css');
+$('tabs').onkeydown = e => {
+  if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+  e.preventDefault();
+  selectFile(e.key==='Home' ? 'html' : e.key==='End' ? 'css' : active==='html' ? 'css' : 'html');
+  $(active+'Tab').focus();
+};
+editor.oninput = () => {
+  drafts[index][active] = editor.value;
+  saveDraft();
+  preview();
+};
+$('reset').onclick = () => {
+  editor.value = files(index,false,true)[active];
+  editor.oninput();
+};
+$('hint').onclick = () => {
+  const reveal = $('hint').textContent === 'Show code';
+  const htmlHint = (index ? '' : 'Place an Hours heading above a ul with one li per day. ')+
+    (css(index) ? '' : works[index][3]+' ')+notes[index][0];
+  const cssHint = css(index) ? (index===bulbLevel ? 'Set color on .light to match the swatch. The glow follows automatically. ' : '')+works[index][3]+(index ? '' : ' Center the Hours heading with text-align for a star.') :
+    'Both repairs are in HTML. Try changing text-align in the CSS tab to see how the note moves.';
+  $('feedback').textContent = reveal ? (files(index,true)[active] || '.note {\n  text-align: center;\n}') : active==='html' ? htmlHint : cssHint;
+  $('hint').textContent = reveal ? 'Hint' : 'Show code';
+};
+$('check').onclick = () => {
+  if (passed) {
+    if (index === works.length-1) return dialog.close();
+    index++;
+    update();
+    inspect();
+    return;
+  }
+  const state = preview();
+  const pending = [];
+  function mark(k) {
+    try { localStorage.setItem(k,'done'); } catch {}
+  }
+  if (!state.light) pending.push('CSS · The light still needs the gallery color. Check the .light rule separately from the frame.');
+  else if (index===bulbLevel) { bulbDone = true; mark(bulbKey); }
+  if (state.art) { repaired[index] = true; mark(key(index)); }
+  else pending.push(repairAdvice('art'));
+  if (state.note) { written[index] = true; mark(key(index)+'-note'); }
+  else pending.push(repairAdvice('note'));
+  if (!state.schedule) pending.push(repairAdvice('hours'));
+  else if (!index) {
+    hoursDone = true;
+    mark(hoursKey);
+    if (state.star) {
+      centered = true;
+      mark(bonusKey);
+      $('bonus').textContent = '★ Centered heading bonus earned';
+    }
+  }
+  update();
+  passed = !pending.length;
+  $('feedback').textContent = passed ? '✓ Exhibit restored! Both tabs are saved.' : pending.join('\n');
+  document.dispatchEvent(new CustomEvent('repair-checked',{detail:{passed,index}}));
+  if (passed) $('check').textContent = index===works.length-1 ? 'Return to gallery' : 'Next artwork →';
+};
+// #endregion
+
+// #region Navigation and reset
+// The arrow keys walk between pieces. Reset clears saved progress after confirmation.
+$('close').onclick = () => dialog.close();
+$('inspect').onclick = () => inspect();
+$('prev').onclick = () => {index--;update();};
+$('next').onclick = () => {index++;update();};
+$('restart').onclick = () => {
+  if (!confirm('Reset all museum repairs and positioning exercises on this device?')) return;
+  document.dispatchEvent(new Event('museum-reset'));
+  hoursDone = false;
+  bulbDone = false;
+  try { localStorage.removeItem(bulbKey); } catch {}
+  centered = false;
+  try { localStorage.removeItem(bonusKey); } catch {}
+  try { localStorage.removeItem(hoursKey); } catch {}
+  repaired.fill(false); written.fill(false);
+  works.forEach((_,i)=>{try {localStorage.removeItem(key(i));localStorage.removeItem(key(i)+'-note');} catch {}});
+  works.forEach((_,i)=>{
+    drafts[i] = files(i,false,true);
+    try { localStorage.removeItem(draftKey(i)); } catch {}
+  });
+  index=0;
+  update();
+  $('guide').textContent = 'Museum reset. Start again with the crooked sign.';
+};
+works.forEach((_,i)=>{
+  const bay = document.createElement('button');
+  bay.className='bay';
+  bay.tabIndex=-1;
+  bay.onclick=()=>{index=i;update();inspect();};
+  $('wall').append(bay);
+});
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.key==='ArrowLeft') $('prev').click();
+  if(e.key==='ArrowRight') $('next').click();
+  if(e.key==='Enter' && e.target===document.body) inspect();
+});
+update();
+
+// #endregion
+
+// #region Moving pupils
+// Convert the mouse location to coordinates in the tilted portrait. Only the pupils move.
+const portrait = $('portrait');
+const felix = $('felix');
+document.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  // Convert screen coordinates into the tilted painting's coordinate system.
+  const matrix = felix.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  const dx = point.x - 676;
+  const dy = point.y - 183;
+  const distance = Math.hypot(dx,dy,160);
+  const x = 24 * dx / distance;
+  const y = 10 * dy / distance - x * 0.18;
+  $('pupils').setAttribute('transform','translate('+x+' '+y+')');
+  $('gaze').setAttribute('visibility','visible');
+});
+document.documentElement.addEventListener('pointerleave',()=>{
+  $('gaze').setAttribute('visibility','hidden');
+});
+function showFelixNote(open) {
+  $('felixNote').hidden = !open;
+  portrait.setAttribute('aria-expanded',String(open));
+}
+portrait.onclick = () => showFelixNote($('felixNote').hidden);
+document.addEventListener('click',event=>{
+  if (!$('watcher').contains(event.target)) showFelixNote(false);
+});
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape') showFelixNote(false);
+});
+// #endregion
+</script>
+<!-- #endregion -->
+
+
+<!-- #region 09 Positioning controls -->
+<!-- The sliders send distances to the small gallery window and update the CSS example. -->
+
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const room = el('room');
+  const send = command => room.contentWindow.postMessage(command,'*');
+  const lessons = [
+    ['static','Keep Box B between A and C even when the sliders move.',
+      'A, B and C appear in HTML order. B has no anchor for top or left, so moving the sliders has no effect.', 'No anchor · B stays in line'],
+    ['relative','Slide B away while keeping the space between A and C open.',
+      'Imagine B before you moved it. Its old top-left corner is the mint dot. Each slider measures from that dot, even after you move B again.', '● Anchor · B’s original top-left corner'],
+    ['absolute','Place B using the dashed card as its starting point. C should move up.',
+      'B is inside the dashed card. The card has position: relative, so B measures from its inside corner. This is why the CSS below includes a rule for the card.', '● Anchor · dashed card’s top-left corner'],
+    ['fixed','Keep B on screen when you scroll to Gallery II.',
+      'The edge of the gallery window is the starting point. Scroll to Gallery II and watch the mint dot and B stay together, just like Felix.', '● Anchor · gallery window’s top-left corner']
+  ];
+  const key = 'museum-position-v1';
+  let count = 0, step = 0, solved = false, quiz = false, mode = 'relative';
+  try { count = Math.min(lessons.length, Math.max(0,parseInt(localStorage.getItem(key),10)||0)); } catch {}
+  function counter() {
+    el('labCount').textContent = count+' / '+lessons.length;
+    el('labCount').dataset.count = count;
+    document.dispatchEvent(new Event('placements-changed'));
+  }
+  function move() {
+    const x = el('leftOffset').valueAsNumber, y = el('topOffset').valueAsNumber;
+    el('leftValue').textContent = el('xCode').textContent = x+'px';
+    el('topValue').textContent = el('yCode').textContent = y+'px';
+    el('travel').textContent = mode==='static' ? '0px moved · both sliders are ignored' :
+      !x && !y ? 'B’s top-left corner is on the dot.' : 'From the dot  → '+x+'px right  ↓ '+y+'px down';
+    send({mode,x,y});
+  }
+  function choose(next) {
+    mode = next;
+    send('top');
+    const lesson = lessons.find(row=>row[0]===mode);
+    el('mode').textContent = mode;
+    el('explain').textContent = lesson[2];
+    el('anchorKey').textContent = lesson[3];
+    el('spaceEffect').textContent = mode==='static' ? 'Stays below B in the normal order.' :
+      mode==='relative' ? 'Stays put. The dashed space still belongs to B.' : 'Moves up. B no longer takes up space in line.';
+    el('scrollEffect').textContent = mode==='fixed' ? 'B stays on screen while A and C scroll away.' : 'B scrolls away with the card.';
+    el('anchorRule').textContent = mode==='absolute' ? '.container { position: relative; }\n' : '';
+    el('distances').classList.toggle('ignored',mode==='static');
+    el('position').value = mode;
+    solved = false;
+    el('result').textContent = '';
+    el('verify').textContent = quiz ? 'Check placement' : 'Try the challenges';
+    move();
+  }
+  for (const [name] of lessons) el('position').add(new Option(name,name));
+  el('position').onchange = () => choose(el('position').value);
+  function resetView() {
+    el('leftOffset').value = 0;
+    el('topOffset').value = 0;
+    choose('relative');
+  }
+  function start(test) {
+    quiz = test;
+    el('explore').hidden = !quiz;
+    el('stage').textContent = quiz ? 'Challenge '+(step+1)+' / '+lessons.length : 'CSS position · Free play';
+    el('mission').textContent = quiz ? lessons[step][1] : 'Switch positions with the same numbers. Follow the solid line from the mint dot to Box B.';
+    el('leftOffset').value = 120;
+    el('topOffset').value = 48;
+    choose(quiz && step ? lessons[step-1][0] : 'relative');
+    el('lab').scrollTop = 0;
+  }
+  el('labOpen').onclick = () => { el('lab').showModal(); start(false); };
+  el('explore').onclick = () => start(false);
+  el('resetRoom').onclick = resetView;
+  el('zeroRoom').onclick = () => {
+    el('leftOffset').value = el('topOffset').value = 0;
+    send('top');
+    move();
+  };
+  el('leftOffset').oninput = el('topOffset').oninput = move;
+  room.addEventListener('load',()=>{if(el('lab').open) move();});
+  window.addEventListener('message',e=>{
+    if(e.source===room.contentWindow && typeof e.data?.galleryScrolled==='boolean')
+      el('scrollRoom').textContent = e.data.galleryScrolled ? 'Back to top ↑' : 'Scroll down ↓';
+  });
+  el('labClose').onclick = () => el('lab').close();
+  el('scrollRoom').onclick = () => send('scroll');
+  el('verify').onclick = () => {
+    if (!quiz) { step = count % lessons.length; start(true); return; }
+    if (solved) {
+      if (++step === lessons.length) el('lab').close();
+      else start(true);
+      return;
+    }
+    if (mode !== lessons[step][0]) {
+      el('result').textContent = 'Try again. '+[
+        'Which one ignores top and left?',
+        'Look for the empty outline between A and C.',
+        'Look for the dot on the corner of the card.',
+        'Scroll down. Can you still see Box B?'
+      ][step];
+      return;
+    }
+    solved = true;
+    count = Math.max(count,step+1);
+    try { localStorage.setItem(key,String(count)); } catch {}
+    counter();
+    const last = step===lessons.length-1;
+    el('result').textContent = last ? 'All four placements complete!' : 'Correct! Compare other positions or continue.';
+    el('verify').textContent = last ? 'Return to museum' : 'Next placement →';
+  };
+  document.addEventListener('museum-reset',()=>{
+    count = 0;
+    try { localStorage.removeItem(key); } catch {}
+    counter();
+  });
+  counter();
+})();
+</script>
+<!-- #endregion -->
+
+
+<!-- #region 10 Code library examples -->
+<!-- Each entry lists a topic, artwork numbers, title, explanation and starter code. -->
+
+<script>
+(() => {
+  const library = $('library');
+  const search = $('lookup');
+  const examples = $('examples');
+  // Exhibit numbers associate each reusable example with its relevant workspaces.
+  const entries = [
+    ['CSS',[3],'Gallery light · color','The fixture uses currentColor for its glowing edge. Set color on .light and the museum matches the surrounding glow to it. Try the swatch in Night Bloom.','.light {\n  color: skyblue;\n}'],
+    ['HTML',[0],'Browser tab title','The head contains page information. Put visible content in the body.','<head>\n  <title>Gallery guide</title>\n</head>\n<body>\n  <p>Welcome!</p>\n</body>'],
+    ['HTML',[0,2,4],'Headings','Use h1 for a main heading and h2 through h6 for sections. Close the heading before the content below it.','<h3>Visiting times</h3>'],
+    ['HTML',[0,3],'Unordered list','Use ul for bullets. Each item gets its own li inside the list.','<ul>\n  <li>Friday 9am-3pm</li>\n  <li>Sunday 10am-2pm</li>\n</ul>'],
+    ['Bonus',[0],'★ Center the Hours heading','In CSS, target the heading inside .hours. Match h3 to your HTML heading level. Keep the list outside the heading so its items stay left-aligned.','.hours h3 {\n  text-align: center;\n}'],
+    ['Bonus',[0],'★ Center directly in HTML','Alternatively, add the style attribute to the opening heading tag. Either approach earns the same star.','<h3 style="text-align: center">Hours</h3>'],
+    ['HTML',[1,2,7],'Paragraphs','Wrap a complete observation in a p element. Keep the original exhibit wording.','<p>Light falls across the hillside.</p>'],
+    ['HTML',[4,5],'Wall labels and notes','Keep the label inside its plaque div and the exhibit note below the closing div.','<div class="plaque">\n  <h3>Still Life</h3>\n</div>\n\n<p>A bowl of pears.</p>'],
+    ['HTML',[4],'Emphasis','Wrap the word you want to stress in em. Browsers usually show it in italics.','<p>Notice the <em>shadow</em>.</p>'],
+    ['HTML',[5],'Fine print','Use small for a date or other secondary detail.','<h3>Still Life</h3>\n<small>1908</small>'],
+    ['HTML',[5],'Ordered list','Use ol when the sequence matters. Keep each step in an li.','<ol>\n  <li>Foreground</li>\n  <li>Background</li>\n</ol>'],
+    ['HTML',[6],'Strong importance','Use strong to mark important words. They usually appear bold.','<p>Look for <strong>three birds</strong>.</p>'],
+    ['HTML',[7],'Citing artwork','Place just the work’s title inside cite within your paragraph.','<p>In <cite>Still Life</cite>, the pears glow.</p>'],
+    ['CSS',[0,3],'Rotation and transforms','Rotate with degrees. Set transform to none or remove the rotation to straighten the artwork. Use .sign for the banner and .frame for a painting.','.sign {\n  transform: rotate(5deg);\n}'],
+    ['CSS',[1],'Border width','One value controls every edge. Change the number to match the reference frame.','.frame {\n  border-width: 6px;\n}'],
+    ['CSS',[2],'Padding and spacing','Padding sits inside the border. One value makes it even. Four values run top, right, bottom, left.','.frame {\n  padding: 12px;\n}'],
+    ['CSS',[4,5],'Note alignment','The selector .note targets the exhibit text. Try left, center or right.','.note {\n  text-align: left;\n}'],
+    ['CSS',[6],'Opacity','Opacity ranges from 0 (transparent) to 1 (fully visible). Removing the override also restores full opacity here.','.frame {\n  opacity: 0.75;\n}'],
+    ['CSS',[7],'Border color','The border-color property changes the frame. Use the gallery’s warm bronze hex value, #ad7c39.','.frame {\n  border-color: coral;\n}'],
+    ['Position',[],'Start here · Three boxes','A, B and C sit inside one card. The card has class="container", so .container selects it. B has id="boxB", so #boxB selects just the yellow box. Watch C to see whether B keeps its place.','<article class="container">\n  <div>Box A</div>\n  <div id="boxB">Box B</div>\n  <div>Box C</div>\n</article>'],
+    ['Position',[],'Which way do top and left move it?','Think of a ruler. px means pixels, tiny units of distance. A positive left value measures from the left toward the right. A positive top value measures from the top downward. Try setting one number to zero and changing the other.','#boxB {\n  position: relative;\n  left: 64px; /* right 64 pixels */\n  top: 32px;  /* down 32 pixels */\n}'],
+    ['Position',[],'Static · Stay in line','This is the default. B sits between A and C because that’s the order in the HTML. Even if you change top or left, B stays in line. Scroll and everything travels together.','#boxB {\n  position: static;\n}'],
+    ['Position',[],'Relative · Start where I was','First, imagine Box B in its usual spot. Now slide it 64 pixels right and 32 down. Its old space stays reserved, so C stays put. B can cover C if you slide it far enough. Both still scroll with the page.','#boxB {\n  position: relative;\n  left: 64px;\n  top: 32px;\n}'],
+    ['Position',[],'Absolute · Pin B to the card','Give the container position: relative. Now put position: absolute on B. At zero, B sits at the inside corner of the dashed card. Move B right to uncover A. Notice how C moved up. Scroll and B goes with the card.','.container {\n  position: relative;\n}\n#boxB {\n  position: absolute;\n  left: 120px;\n  top: 32px;\n}'],
+    ['Position',[],'Fixed · Pin me to the window','Think of Felix. The paintings can scroll away while he stays on screen. Here Box B measures from the top left of the little gallery window. Box C moves up under A. Try scrolling to Gallery II and watch what stays behind.','#boxB {\n  position: fixed;\n  left: 64px;\n  top: 32px;\n}']
+  ];
+  let topic;
+  function element(tag,text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+  function render() {
+    examples.replaceChildren();
+    const query = search.value.trim().toLowerCase();
+    for (const tab of $('topics').children) tab.setAttribute('aria-pressed',tab.textContent===topic);
+    for (const [category,levels,title,description,snippet] of entries) {
+      if (topic==='This level' ? !levels.includes(index) : topic!=='All' && topic!==category) continue;
+      const terms = [category,title,description,snippet,...levels.map(i=>works[i][0])].join(' ').toLowerCase();
+      if (!terms.includes(query)) continue;
+      const card = document.createElement('article');
+      const copy = element('button','Copy');
+      copy.setAttribute('aria-label','Copy '+title);
+      const code = element('pre',snippet);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(snippet);
+          copy.textContent = 'Copied ✓';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          copy.textContent = 'Selected — copy manually';
+        }
+      };
+      card.append(copy,element('small',category),element('h3',title),element('p',description),code);
+      examples.append(card);
+    }
+    if (!examples.childElementCount) examples.append(element('p','No matches. Try another topic or search term.'));
+    library.scrollTop = 0;
+  }
+  for (const name of ['All','This level','HTML','CSS','Position','Bonus']) {
+    const tab = element('button',name);
+    tab.onclick = () => { topic=name; search.value=''; render(); };
+    $('topics').append(tab);
+  }
+  search.oninput = () => { topic='All'; render(); };
+  for (const button of document.querySelectorAll('.libraryOpen')) {
+    button.onclick = () => {
+      topic = $('lab').open ? 'Position' : $('studio').open ? 'This level' : 'All';
+      $('topics').children[1].hidden = $('lab').open;
+      search.value='';
+      library.showModal();
+      render();
+    };
+  }
+  $('libraryClose').onclick = () => library.close();
+})();
+</script>
+<!-- #endregion -->
+
+
+<!-- #region 11 Feedback, rewards and tours -->
+<!-- These features use the saved repairs and positioning results to track opening day. -->
+
+<script>
+// Give one next step for each unfinished part of the current exhibit.
+function repairAdvice(part) {
+  const view = $('preview');
+  if (part==='hours') {
+    const box = view.querySelector('.hours');
+    if (!box.querySelector('h1,h2,h3,h4,h5,h6')) return 'HTML · Add a heading for Hours above the days.';
+    if (!box.querySelector('ul')) return 'HTML · Group the days in one bulleted list.';
+    return 'HTML · Keep the Hours heading above the list and give each of the three original day/time pairs its own item.';
+  }
+  if (part==='art') {
+    if (!css(index)) {
+      if (!view.querySelector('.plaque').textContent.trim()) return 'HTML · Keep the wall label inside the div with class="plaque".';
+      return index===4 ? 'HTML · The artwork title needs a heading of its own inside the plaque.' :
+        'HTML · Keep the heading and put 1926 in fine print below it.';
+    }
+    const style = getComputedStyle(view.querySelector(index ? '.frame' : '.sign'));
+    if (index===1 && style.borderWidth!=='8px') return 'CSS · Your border measures '+style.borderWidth+'. Aim for 8px on all four sides.';
+    if (index===2 && style.padding!=='10px') return 'CSS · Your padding is '+style.padding+'. Make the space inside all four edges 10px.';
+    if (index===6 && style.opacity!=='1') return 'CSS · The frame is at '+Math.round(Number(style.opacity)*100)+'% opacity. Restore full opacity.';
+    if (index===7) return 'CSS · Match the bronze edge of the frame. Check border-color rather than the paper inside it.';
+    if (style.transform!=='none') return 'CSS · The '+(index?'painting':'banner')+' still has a transform. Bring its rotation back to zero.';
+    return 'CSS · Check the selector and spelling of '+works[index][4]+'. The browser may be ignoring the rule.';
+  }
+  if (!index) return 'HTML · The browser tab should read “HTML Museum”. Check the title inside head.';
+  const note = view.querySelector('.note');
+  if (words(note.textContent)!==words(notes[index][2].replace(/<[^>]*>/g,'')) && index!==3)
+    return 'HTML · Compare the note’s words and their order with the restored version. Keep the original wording.';
+  return 'HTML · '+[
+    '', 'The observation needs a paragraph around the whole sentence.',
+    'Separate the heading “Snow and shadow” from the paragraph below it.',
+    'Group the three color descriptions as individual items in one unordered list. Keep the opening sentence outside it.',
+    'Emphasize just “arch” inside the paragraph. Look up emphasis in the library.',
+    'The steps need numbers. Keep Moon, Sail and Water in that order.',
+    'Mark only “two trees” as important. The strong element supplies the bold weight.',
+    'Keep the sentence in a paragraph and mark only “Golden Moon” as the cited work.'
+  ][index];
+}
+
+(() => {
+  const placements = () => Number($('labCount').dataset.count);
+  const restored = () => works.every((_,i)=>complete(i));
+  const earned = () => restored() && placements()===4;
+  const total = () => works.reduce((n,_,i)=>n+progressAt(i),0);
+  const dateKey = 'museum-award-date';
+  const lines = [
+    '“I was told to stay. The museum name sign was told the same thing. Clearly only one of us listened.”',
+    '“A promising start. Expectations remain modest.”',
+    '“I can almost hear the opening-night applause. Or perhaps that’s the biscuit tin.”',
+    '“I must admit, you’ve exceeded my expectations.”'
+  ];
+  let lastRemark = '', attempts = 0, tourIndex = 0, celebrate = false;
+  let qualified = earned();
+  // The walkthrough unlocks after the repairs. The certificate also needs all four placements.
+  function progress() {
+    $('tourOpen').hidden = !restored();
+    $('awardOpen').hidden = !earned();
+    if (!qualified && earned()) celebrate = true;
+    qualified = earned();
+    if (qualified) {
+      try { if (!localStorage.getItem(dateKey)) localStorage.setItem(dateKey,new Date().toISOString()); } catch {}
+    }
+    $('remark').textContent = lastRemark || lines[earned()?3:total()>=9?2:total()?1:0];
+    if (restored()) $('guide').textContent = earned() ?
+      'Opening day! Your certificate and the finished gallery are ready.' :
+      'Every exhibit is restored. Finish the positioning challenges to earn your certificate.';
+  }
+  function shimmer() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Keep the effect inside the checked scene so the next render removes it.
+    const shine = document.createElement('div');
+    shine.className = 'shimmer';
+    shine.addEventListener('animationend', () => shine.remove(), {once:true});
+    $('preview').append(shine);
+  }
+  document.addEventListener('repair-checked',e=>{
+    const {passed,index:i} = e.detail;
+    if (passed) {
+      shimmer();
+      attempts = 0;
+      lastRemark = restored() ? lines[3] : [
+        '“At last, a sign I can read without tilting my head.”',
+        '“A painting with a frame. For a moment, I thought it was the other way round.”',
+        '“Even on all sides. A rare pleasure.”',
+        '“Ah, the light works. There goes my nap.”',
+        '“A little emphasis goes a long way.”',
+        '“The moon, the sail, the water. In that order, of course.”',
+        '“Two trees. Both quite important to a dog.”',
+        '“A fine frame. Almost as handsome as mine.”'
+      ][i];
+    } else {
+      attempts++;
+      lastRemark = attempts%2===0 ? '“Perhaps the library might be of assistance.”' : '';
+    }
+    $('curator').hidden = !lastRemark;
+    $('curator').textContent = 'Felix  '+lastRemark;
+    progress();
+  });
+  document.addEventListener('placements-changed',progress);
+  document.addEventListener('museum-reset',()=>{
+    celebrate = qualified = false;
+    attempts = 0;
+    lastRemark = '';
+    $('visitorName').value = '';
+    try { localStorage.removeItem(dateKey); } catch {}
+    queueMicrotask(progress);
+  });
+  for (const button of document.querySelectorAll('.visit .dismiss')) {
+    button.onclick = () => button.closest('dialog').close();
+  }
+  $('helpOpen').onclick = () => $('welcome').showModal();
+  $('mapOpen').onclick = () => {
+    const stops = $('stops');
+    stops.replaceChildren();
+    works.forEach(([name],i)=>{
+      const button = document.createElement('button');
+      const status = complete(i) ? '✓ Restored' : progressAt(i)+' / '+(i===0 || i===bulbLevel ? 3 : 2)+' fixed';
+      button.innerHTML = '<small>0'+(i+1)+'</small><b>'+name+'</b><span>'+status+'</span>';
+      button.setAttribute('aria-current',String(index===i));
+      button.onclick = () => {
+        $('museumMap').close();
+        index = i;
+        update();
+        progress();
+        $('inspect').focus({preventScroll:true});
+      };
+      stops.append(button);
+    });
+    $('mapLab').textContent = 'Positioning exhibit · '+placements()+' / 4 →';
+    $('mapProgress').textContent = total()+' / 18 repairs · '+(earned() ? 'Certificate earned' : 'Finish all repairs and four positioning challenges for your certificate.');
+    $('museumMap').showModal();
+  };
+  $('mapLab').onclick = () => { $('museumMap').close(); $('labOpen').click(); };
+
+  // Reuse the restored artwork without the editor for the final tour.
+  function tourPage(i) {
+    tourIndex = i;
+    const scene = $('tourScene');
+    $('tourTitle').textContent = works[i][0];
+    $('tourStep').textContent = 'Opening day · '+(i+1)+' of '+works.length;
+    paint(scene,i,code(i,true));
+    lightScene(scene,i===bulbLevel,lampRule(true));
+    if (i) {
+      const card = document.createElement('div');
+      card.className = 'note';
+      card.innerHTML = notes[i][2];
+      scene.append(card);
+    }
+    $('tourPrev').disabled = i===0;
+    $('tourNext').textContent = i===works.length-1 ? 'Finish tour' : 'Next →';
+    $('tour').scrollTop = 0;
+  }
+  $('tourOpen').onclick = () => { $('tour').showModal(); tourPage(0); };
+  $('tourPrev').onclick = () => tourPage(tourIndex-1);
+  $('tourNext').onclick = () => tourIndex===works.length-1 ? $('tour').close() : tourPage(tourIndex+1);
+  $('tour').onkeydown = e=>{
+    if (e.key==='ArrowLeft') $('tourPrev').click();
+    if (e.key==='ArrowRight') $('tourNext').click();
+  };
+
+  $('visitorName').oninput = () => { $('recipient').textContent = $('visitorName').value.trim() || 'Museum visitor'; };
+  // Fill in the certificate on this device. The name stays on the page.
+  function certificate() {
+    if (!earned()) return;
+    celebrate = false;
+    let date = new Date();
+    try { date = new Date(localStorage.getItem(dateKey) || date); } catch {}
+    $('awardDate').textContent = date.toLocaleDateString('en-US',{dateStyle:'long'});
+    $('honor').textContent = centered ? '★ Special distinction · The golden star' : '◆';
+    $('visitorName').oninput();
+    $('award').showModal();
+  }
+  $('awardOpen').onclick = certificate;
+  $('printAward').onclick = () => window.print();
+  for (const modal of [dialog,$('lab')]) modal.addEventListener('close',()=>{
+    progress();
+    if (celebrate && !document.querySelector('dialog[open]')) certificate();
+  });
+  progress();
+  // Welcome visitors on every page load until they earn their first repair or placement.
+  if (total() === 0 && placements() === 0) $('welcome').showModal();
+})();
+</script>
+<!-- #endregion -->
+
+<!-- #region 12 Embedded portrait (safe to skip) -->
+<!-- Base64 represents the WebP bytes as text. Keep these lines together when copying the page. -->
+<script type="text/plain" id="felixWebp">
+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
+</script>
+<script>
+  // Remove the line breaks and give the picture back to the browser as a WebP.
+  const portraitData = document.getElementById("felixWebp").textContent.replace(/\s/g, "");
+  document.getElementById("felixPainting").setAttribute("href", "data:image/webp;base64," + portraitData);
+</script>
+<!-- #endregion -->
+</body>
+</html>

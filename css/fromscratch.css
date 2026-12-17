@@ -1,0 +1,135 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: #ffd3d9;
+}
+
+h1 {
+    text-align: center;
+}
+
+@media (min-width: 720px) {
+    .main-page {
+        display: grid;
+        grid-template-columns: minmax(185px, 1fr) minmax(0, 400px) minmax(185px, 1fr);
+        align-items: center;
+    }
+}
+
+.main-page h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+}
+
+.main-page h1::before,
+.main-page h1::after {
+    content: "";
+    flex: 0 1 3em;
+    height: 1px;
+    background-color: currentColor;
+}
+
+.main-page,
+.chore-list {
+    margin: 16px;
+    font-family: 'Times New Roman', Times, serif;
+    color: #101010;
+}
+
+.main-page,
+.chore-list,
+.main-page a {
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.18);
+    border-radius: 15px;
+    padding: 20px;
+    background-color: whitesmoke;
+}
+    
+.chore-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(52%, 680px);
+    column-gap: 24px;
+}
+
+.chore-list > h1,
+.jump-link {
+    grid-column: 1 / -1;
+}
+
+.chore-list > ol,
+.chore-list > ol > li:first-child > h3,
+.tableau-section h2 {
+    margin-top: 0;
+}
+
+.jump-link {
+    justify-self: center;
+    margin-bottom: 20px;
+}
+
+#laundry:target {
+    background-color: #ffd3d9;
+    outline: 2px solid #101010;
+}
+
+.video-section {
+    max-width: 680px;
+    margin: 24px auto;
+    text-align: center;
+}
+
+.video-section iframe,
+.chore-image {
+    width: 100%;
+    border-radius: 15px;
+}
+
+.video-section iframe {
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    min-width: 0;
+}
+
+.tableau-section {
+    background-color: white;
+    border: 1px solid black;
+    border-radius: 15px;
+    padding: 16px;
+}
+
+.chore-image {
+    align-self: center;
+    max-width: 680px;
+}
+
+@media (max-width: 800px) {
+    .chore-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+.main-page a {
+    display: inline-block;
+    justify-self: start;
+    text-decoration: none;
+    color: inherit;
+}
+
+.main-page a:last-child {
+    justify-self: end;
+}
+
+.main-page a:hover,
+.main-page a:focus-visible {
+    text-decoration: underline;
+}
